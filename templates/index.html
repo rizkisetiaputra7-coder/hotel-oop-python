@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel Management System (Python OOP)</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 24px; color: #111827; }
+    .box { max-width: 780px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    h1, h2 { margin-top: 0; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    th, td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; }
+    th { background: #eff6ff; }
+    input, select, button { padding: 8px 10px; margin: 4px 0 12px; width: 100%; box-sizing: border-box; }
+    button { background: #2563eb; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .btn-out { background: #0d9488; padding: 6px 10px; width: auto; margin: 0; }
+    .pesan { background: #ecfdf5; border: 1px solid #10b981; padding: 10px; border-radius: 6px; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Hotel Management System (Python)</h1>
+
+    {% if pesan %}
+      <div class="pesan">{{ pesan }}</div>
+    {% endif %}
+
+    <h2>Daftar Kamar</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>No. Kamar</th>
+          <th>Tipe</th>
+          <th>Tarif / Malam</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for k in kamar_list %}
+        <tr>
+          <td>{{ k.nomor }}</td>
+          <td>{{ k.tipe_kamar() }}</td>
+          <td>Rp{{ "{:,.0f}".format(k.tarif_per_malam) }}</td>
+          <td>{{ k.status }}</td>
+          <td>
+            {% if k.status == "TERISI" %}
+              <form method="POST" action="/checkout" style="margin:0;">
+                <input type="hidden" name="nomor" value="{{ k.nomor }}" />
+                <button type="submit" class="btn-out">Check-Out</button>
+              </form>
+            {% else %}
+              -
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Check-In Tamu</h2>
+    <form method="POST" action="/checkin">
+      <label>Pilih Kamar</label>
+      <select name="nomor" required>
+        {% for k in kamar_list %}
+          {% if k.status == "TERSEDIA" %}
+            <option value="{{ k.nomor }}">Kamar {{ k.nomor }} ({{ k.tipe_kamar() }})</option>
+          {% endif %}
+        {% endfor %}
+      </select>
+
+      <label>Nama Tamu</label>
+      <input type="text" name="tamu" placeholder="Masukkan nama tamu" required />
+
+      <label>Jumlah Malam</label>
+      <input type="number" name="malam" min="1" value="1" required />
+
+      <button type="submit">Proses Check-In</button>
+    </form>
+
+    <h2>Riwayat Reservasi</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Kamar</th>
+          <th>Tamu</th>
+          <th>Malam</th>
+          <th>Total</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in riwayat %}
+        <tr>
+          <td>#{{ r[0] }}</td>
+          <td>{{ r[1] }}</td>
+          <td>{{ r[2] }}</td>
+          <td>{{ r[3] }}</td>
+          <td>Rp{{ "{:,.0f}".format(r[4]) }}</td>
+          <td>{{ r[5] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">Belum ada reservasi.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
