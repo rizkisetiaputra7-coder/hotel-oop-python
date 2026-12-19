@@ -1,189 +1,89 @@
-from abc import ABC, abstractmethod
-import sqlite3
-
-
-# 1. ABSTRACTION: Kerangka dasar semua tipe kamar
-class Kamar(ABC):
-    def __init__(self, nomor: str, tarif_per_malam: float, status: str = "TERSEDIA"):
+class Kamar:
+    def __init__(self, nomor, tipe, tarif):
         self.nomor = nomor
-        self.tarif_per_malam = float(tarif_per_malam)
-        self.__status = status  # 2. ENCAPSULATION: status disembunyikan
+        self.tipe = tipe
+        self.tarif = tarif
+        self.status = "TERSEDIA"
 
-    @property
-    def status(self) -> str:
-        return self.__status
+    def set_terisi(self):
+        self.status = "TERISI"
 
-    def check_in_status(self) -> bool:
-        if self.__status != "TERSEDIA":
-            return False
-        self.__status = "TERISI"
-        return True
-
-    def check_out_status(self) -> None:
-        self.__status = "TERSEDIA"
-
-    @abstractmethod
-    def tipe_kamar(self) -> str:
-        pass
-
-    @abstractmethod
-    def hitung_biaya(self, malam: int) -> float:  # 4. POLYMORPHISM
-        pass
+    def set_tersedia(self):
+        self.status = "TERSEDIA"
 
 
-# 3. INHERITANCE: Mewarisi class Kamar
-class KamarStandar(Kamar):
-    def tipe_kamar(self) -> str:
-        return "Standar"
+class Reservasi:
+    def __init__(self, id_res, nomor_kamar, nama_tamu, malam, tarif_per_malam, diskon_persen=0):
+        self.id = id_res
+        self.nomor_kamar = nomor_kamar
+        self.nama_tamu = nama_tamu
+        self.malam = malam
+        self.diskon_persen = max(0, min(100, diskon_persen))
+        subtotal = tarif_per_malam * malam
+        self.potongan = int(subtotal * (self.diskon_persen / 100))
+        self.total = subtotal - self.potongan
+        self.status = "AKTIF"
 
-    def hitung_biaya(self, malam: int) -> float:
-        return self.tarif_per_malam * malam
-
-
-class KamarDeluxe(Kamar):
-    def __init__(self, nomor: str, tarif_per_malam: float, biaya_layanan: float = 50000, status: str = "TERSEDIA"):
-        super().__init__(nomor, tarif_per_malam, status)
-        self.biaya_layanan = float(biaya_layanan)
-
-    def tipe_kamar(self) -> str:
-        return "Deluxe"
-
-    def hitung_biaya(self, malam: int) -> float:
-        return (self.tarif_per_malam * malam) + self.biaya_layanan
+    def selesaikan(self):
+        self.status = "SELESAI"
 
 
-class SistemHotel:
-    def __init__(self, db_name: str = "hotel.db"):
-        self.db_name = db_name
-        self._buat_tabel()
+class HotelSystem:
+    def __init__(self):
+        self.kamar_list = [
+            Kamar("101", "Standar", 300000),
+            Kamar("102", "Standar", 300000),
+            Kamar("201", "Deluxe", 550000),
+            Kamar("202", "Deluxe", 550000),
+        ]
+        self.reservasi_list = []
+        self.next_id = 1
 
-    def _koneksi(self):
-        return sqlite3.connect(self.db_name)
+    def cari_kamar(self, nomor):
+        for kamar in self.kamar_list:
+            if kamar.nomor == nomor:
+                return kamar
+        return None
 
-    def _buat_tabel(self):
-        with self._koneksi() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS kamar (
-                    nomor TEXT PRIMARY KEY,
-                    tipe TEXT NOT NULL,
-                    tarif REAL NOT NULL,
-                    layanan REAL NOT NULL,
-                    status TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS reservasi (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    nomor TEXT NOT NULL,
-                    tamu TEXT NOT NULL,
-                    malam INTEGER NOT NULL,
-                    total REAL NOT NULL,
-                    status_sewa TEXT NOT NULL
-                )
-            """)
-            cek = conn.execute("SELECT COUNT(*) FROM kamar").fetchone()[0]
-            if cek == 0:
-                data_awal = [
-                    ("101", "Standar", 300000.0, 0.0, "TERSEDIA"),
-                    ("102", "Standar", 300000.0, 0.0, "TERSEDIA"),
-                    ("201", "Deluxe", 550000.0, 50000.0, "TERSEDIA"),
-                    ("202", "Deluxe", 550000.0, 50000.0, "TERSEDIA"),
-                ]
-                conn.executemany("INSERT INTO kamar VALUES (?, ?, ?, ?, ?)", data_awal)
-            conn.commit()
+    def check_in(self, nomor_kamar, nama_tamu, malam, diskon_persen=0):
+        kamar = self.cari_kamar(nomor_kamar)
+        if kamar and kamar.status == "TERSEDIA":
+            kamar.set_terisi()
+            res = Reservasi(self.next_id, nomor_kamar, nama_tamu, malam, kamar.tarif, diskon_persen)
+            self.reservasi_list.append(res)
+            self.next_id += 1
+            return True
+        return False
 
-    def _ke_objek(self, row) -> Kamar:
-        nomor, tipe, tarif, layanan, status = row
-        if tipe == "Deluxe":
-            return KamarDeluxe(nomor, tarif, layanan, status)
-        return KamarStandar(nomor, tarif, status)
+    def check_out(self, nomor_kamar):
+        kamar = self.cari_kamar(nomor_kamar)
+        if kamar and kamar.status == "TERISI":
+            kamar.set_tersedia()
+            for res in reversed(self.reservasi_list):
+                if res.nomor_kamar == nomor_kamar and res.status == "AKTIF":
+                    res.selesaikan()
+                    break
+            return True
+        return False
 
-    def ambil_kamar(self) -> list[Kamar]:
-        with self._koneksi() as conn:
-            rows = conn.execute("SELECT nomor, tipe, tarif, layanan, status FROM kamar ORDER BY nomor").fetchall()
-        return [self._ke_objek(r) for r in rows]
+    def hapus_reservasi(self, id_res):
+        for idx, res in enumerate(self.reservasi_list):
+            if res.id == id_res:
+                if res.status == "AKTIF":
+                    kamar = self.cari_kamar(res.nomor_kamar)
+                    if kamar:
+                        kamar.set_tersedia()
+                self.reservasi_list.pop(idx)
+                return True
+        return False
 
-    def proses_checkin(self, nomor: str, tamu: str, malam: int) -> str:
-        if malam <= 0 or not tamu.strip():
-            return "Nama tamu tidak boleh kosong dan malam harus lebih dari 0."
-
-        with self._koneksi() as conn:
-            row = conn.execute("SELECT nomor, tipe, tarif, layanan, status FROM kamar WHERE nomor = ?", (nomor,)).fetchone()
-            if not row:
-                return "Nomor kamar tidak ditemukan."
-
-            kamar = self._ke_objek(row)
-            if not kamar.check_in_status():
-                return f"Kamar {kamar.nomor} sedang {kamar.status}."
-
-            total = kamar.hitung_biaya(malam)
-            conn.execute("UPDATE kamar SET status = ? WHERE nomor = ?", (kamar.status, kamar.nomor))
-            conn.execute(
-                "INSERT INTO reservasi (nomor, tamu, malam, total, status_sewa) VALUES (?, ?, ?, ?, 'AKTIF')",
-                (kamar.nomor, tamu.strip(), malam, total),
-            )
-            conn.commit()
-        return f"Check-in sukses! Tamu: {tamu.strip()} | Kamar {kamar.nomor} ({kamar.tipe_kamar()}) | Total: Rp{total:,.0f}"
-
-    def proses_checkout(self, nomor: str) -> str:
-        with self._koneksi() as conn:
-            row = conn.execute("SELECT nomor, tipe, tarif, layanan, status FROM kamar WHERE nomor = ?", (nomor,)).fetchone()
-            if not row:
-                return "Nomor kamar tidak ditemukan."
-
-            kamar = self._ke_objek(row)
-            if kamar.status != "TERISI":
-                return f"Kamar {kamar.nomor} memang sedang kosong."
-
-            kamar.check_out_status()
-            conn.execute("UPDATE kamar SET status = ? WHERE nomor = ?", (kamar.status, kamar.nomor))
-            conn.execute("UPDATE reservasi SET status_sewa = 'SELESAI' WHERE nomor = ? AND status_sewa = 'AKTIF'", (nomor,))
-            conn.commit()
-        return f"Check-out sukses! Kamar {kamar.nomor} kini TERSEDIA."
-
-    def ambil_reservasi(self):
-        with self._koneksi() as conn:
-            return conn.execute("SELECT id, nomor, tamu, malam, total, status_sewa FROM reservasi ORDER BY id DESC").fetchall()
-
-
-def jalankan_menu():
-    hotel = SistemHotel("hotel.db")
-
-    while True:
-        print("\n=== HOTEL MANAGEMENT SYSTEM (PYTHON OOP + SQLITE) ===")
-        print("1. Lihat Daftar Kamar")
-        print("2. Check-In Tamu")
-        print("3. Check-Out Tamu")
-        print("4. Lihat Riwayat Reservasi")
-        print("0. Keluar")
-
-        pilih = input("Pilih menu: ").strip()
-        if pilih == "1":
-            for k in hotel.ambil_kamar():
-                print(f"- Kamar {k.nomor} | {k.tipe_kamar()} | Rp{k.tarif_per_malam:,.0f}/malam | {k.status}")
-        elif pilih == "2":
-            nomor = input("Nomor kamar (101/102/201/202): ").strip()
-            tamu = input("Nama tamu: ").strip()
-            try:
-                malam = int(input("Jumlah malam: ").strip())
-                print(hotel.proses_checkin(nomor, tamu, malam))
-            except ValueError:
-                print("Jumlah malam harus angka.")
-        elif pilih == "3":
-            nomor = input("Nomor kamar yang check-out: ").strip()
-            print(hotel.proses_checkout(nomor))
-        elif pilih == "4":
-            data = hotel.ambil_reservasi()
-            if not data:
-                print("Belum ada reservasi.")
-            for r in data:
-                print(f"#{r[0]} | Kamar {r[1]} | Tamu: {r[2]} | {r[3]} malam | Rp{r[4]:,.0f} | {r[5]}")
-        elif pilih == "0":
-            print("Selesai.")
-            break
-        else:
-            print("Pilihan tidak valid.")
-
-
-if __name__ == "__main__":
-    jalankan_menu()
+    def ringkasan(self):
+        tersedia = sum(1 for k in self.kamar_list if k.status == "TERSEDIA")
+        terisi = sum(1 for k in self.kamar_list if k.status == "TERISI")
+        total_pendapatan = sum(r.total for r in self.reservasi_list)
+        return {
+            "tersedia": tersedia,
+            "terisi": terisi,
+            "total_reservasi": len(self.reservasi_list),
+            "total_pendapatan": total_pendapatan,
+        }
