@@ -1,532 +1,144 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grand Kosgoro Hotel — Management System</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        :root {
-            --bg: #0f172a;
-            --surface: #1e293b;
-            --card: #ffffff;
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --gold: #d97706;
-            --gold-light: #fef3c7;
-            --gold-grad: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
-            --navy-grad: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-            --success-bg: #dcfce7;
-            --success-text: #15803d;
-            --danger-bg: #fee2e2;
-            --danger-text: #b91c1c;
-            --info-bg: #dbeafe;
-            --info-text: #1d4ed8;
-        }
-        * { box-sizing: border-box; }
-        body {
-            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-            background-color: #f1f5f9;
-            margin: 0;
-            color: var(--text);
-            padding-bottom: 60px;
-        }
-        /* Hero Header */
-        .hero {
-            background:
-                linear-gradient(135deg, rgba(15, 23, 42, 0.90) 0%, rgba(30, 58, 138, 0.82) 100%),
-                url('https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
-            color: #ffffff;
-            padding: 36px 20px 88px;
-            position: relative;
-        }
-        .hero-inner {
-            max-width: 1120px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 16px;
-        }
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-        .brand-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: 14px;
-            background: var(--gold-grad);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 22px;
-            color: #fff;
-            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
-        }
-        .hero h1 {
-            margin: 0;
-            font-family: 'Playfair Display', serif;
-            font-size: 28px;
-            font-weight: 700;
-            letter-spacing: 0.3px;
-        }
-        .hero p {
-            margin: 4px 0 0;
-            font-size: 13.5px;
-            color: #cbd5e1;
-        }
-        .tech-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(255, 255, 255, 0.12);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            padding: 8px 16px;
-            border-radius: 999px;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #fde68a;
-        }
-        /* Layout Wrapper */
-        .wrapper {
-            max-width: 1120px;
-            margin: -54px auto 0;
-            padding: 0 20px;
-            position: relative;
-            z-index: 2;
-        }
-        /* Stat Cards */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin-bottom: 26px;
-        }
-        .stat-card {
-            background: var(--card);
-            border-radius: 16px;
-            padding: 20px;
-            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.07);
-            border: 1px solid rgba(226, 232, 240, 0.8);
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .stat-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 14px 28px rgba(15, 23, 42, 0.10);
-        }
-        .stat-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            flex-shrink: 0;
-        }
-        .icon-green { background: #dcfce7; color: #15803d; }
-        .icon-red { background: #fee2e2; color: #dc2626; }
-        .icon-amber { background: #fef3c7; color: #d97706; }
-        .icon-blue { background: #dbeafe; color: #1d4ed8; }
-        .stat-label {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--muted);
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-        }
-        .stat-value {
-            margin-top: 4px;
-            font-size: 22px;
-            font-weight: 700;
-            color: var(--text);
-        }
-        /* Main Grid */
-        .main-grid {
-            display: grid;
-            grid-template-columns: 1.45fr 1fr;
-            gap: 22px;
-            margin-bottom: 24px;
-        }
-        @media (max-width: 880px) {
-            .main-grid { grid-template-columns: 1fr; }
-        }
-        .card {
-            background: var(--card);
-            border-radius: 18px;
-            padding: 24px;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
-            border: 1px solid var(--border);
-        }
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 18px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid #f1f5f9;
-        }
-        .card-header h2 {
-            margin: 0;
-            font-size: 17.5px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: #0f172a;
-        }
-        .card-header h2 i {
-            color: var(--gold);
-        }
-        /* Room Visual Cards */
-        .rooms-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 14px;
-        }
-        .room-card {
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 16px;
-            background: #f8fafc;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 12px;
-            transition: all 0.2s;
-            position: relative;
-            overflow: hidden;
-        }
-        .room-card.deluxe {
-            background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
-            border-color: #fde68a;
-        }
-        .room-card:hover {
-            border-color: #94a3b8;
-            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
-        }
-        .room-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-        }
-        .room-num {
-            font-size: 18px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-        .room-type {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 11.5px;
-            font-weight: 700;
-            margin-top: 3px;
-            color: #475569;
-        }
-        .room-card.deluxe .room-type { color: #b45309; }
-        .room-price {
-            font-size: 16px;
-            font-weight: 700;
-            color: #1e3a8a;
-        }
-        .room-price span {
-            font-size: 11.5px;
-            font-weight: 500;
-            color: var(--muted);
-        }
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-        .badge-tersedia, .badge-selesai { background: var(--success-bg); color: var(--success-text); }
-        .badge-terisi { background: var(--danger-bg); color: var(--danger-text); }
-        .badge-aktif { background: var(--info-bg); color: var(--info-text); }
-        /* Form */
-        .form-group { margin-bottom: 14px; }
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-        label {
-            display: block;
-            font-size: 12.5px;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: #334155;
-        }
-        input, select {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 10px;
-            font-size: 13.5px;
-            font-family: inherit;
-            background: #ffffff;
-            transition: border-color 0.15s, box-shadow 0.15s;
-        }
-        input:focus, select:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-        }
-        /* Quick Discount Chips */
-        .discount-chips {
-            display: flex;
-            gap: 6px;
-            margin-top: 8px;
-            flex-wrap: wrap;
-        }
-        .chip {
-            padding: 5px 10px;
-            border-radius: 8px;
-            border: 1px solid #cbd5e1;
-            background: #f8fafc;
-            font-size: 11.5px;
-            font-weight: 600;
-            color: #334155;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-        .chip:hover {
-            background: #fef3c7;
-            border-color: #f59e0b;
-            color: #b45309;
-        }
-        .price-preview {
-            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
-            border: 1px solid #bfdbfe;
-            border-radius: 12px;
-            padding: 14px 16px;
-            margin: 16px 0;
-            font-size: 13px;
-        }
-        .price-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 6px;
-            color: #475569;
-        }
-        .price-row.total {
-            margin-top: 8px;
-            padding-top: 8px;
-            border-top: 1px dashed #93c5fd;
-            font-weight: 700;
-            font-size: 15.5px;
-            color: #0f172a;
-            margin-bottom: 0;
-        }
-        .discount-text {
-            color: #15803d;
-            font-weight: 700;
-        }
-        /* Buttons */
-        .btn-primary {
-            width: 100%;
-            padding: 12px;
-            background: var(--navy-grad);
-            color: #ffffff;
-            border: none;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 600;
-            font-family: inherit;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            box-shadow: 0 6px 16px rgba(30, 58, 138, 0.25);
-            transition: transform 0.15s, opacity 0.15s;
-        }
-        .btn-primary:hover { opacity: 0.94; transform: translateY(-1px); }
-        .btn-sm {
-            padding: 7px 12px;
-            border: none;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 600;
-            font-family: inherit;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            transition: all 0.15s;
-        }
-        .btn-select {
-            width: 100%;
-            background: #e0e7ff;
-            color: #1e40af;
-        }
-        .btn-select:hover { background: #1d4ed8; color: #ffffff; }
-        .btn-checkout {
-            width: 100%;
-            background: var(--gold-grad);
-            color: #ffffff;
-        }
-        .btn-checkout:hover { opacity: 0.92; }
-        .btn-delete {
-            background: #fee2e2;
-            color: #b91c1c;
-        }
-        .btn-delete:hover { background: #dc2626; color: #ffffff; }
-        /* Table */
-        .table-wrap { overflow-x: auto; }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13.5px;
-        }
-        th {
-            text-align: left;
-            padding: 12px;
-            background: #f8fafc;
-            color: var(--muted);
-            font-weight: 700;
-            font-size: 11.5px;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            border-bottom: 1px solid var(--border);
-        }
-        td {
-            padding: 13px 12px;
-            border-bottom: 1px solid #f1f5f9;
-            vertical-align: middle;
-        }
-        tr:last-child td { border-bottom: none; }
-        tr:hover td { background: #f8fafc; }
-        .empty-state {
-            text-align: center;
-            padding: 36px 12px;
-            color: var(--muted);
-        }
-        .empty-state i {
-            font-size: 28px;
-            color: #cbd5e1;
-            margin-bottom: 8px;
-            display: block;
-        }
-    </style>
-</head>
-<body>
-    <header class="hero">
-        <div class="hero-inner">
-            <div class="brand">
-                <div class="brand-icon"><i class="fa-solid fa-hotel"></i></div>
-                <div>
-                    <h1>Grand Hotel Management</h1>
-                    <p>Sistem Operasional Kamar, Check-In/Out, Diskon &amp; Riwayat Reservasi</p>
-                </div>
-            </div>
-            <div class="tech-badge">
-                <i class="fa-brands fa-python"></i> Python OOP &bull; Flask
-            </div>
-        </div>
-    </header>
+                            </option>
+                            {% else %}
+                            <option value="" data-tarif="0" disabled selected>Semua kamar sedang terisi</option>
+                            {% endfor %}
+                        </select>
+                    </div>
 
-    <main class="wrapper">
-        <section class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-icon icon-green"><i class="fa-solid fa-door-open"></i></div>
-                <div>
-                    <div class="stat-label">Kamar Tersedia</div>
-                    <div class="stat-value">{{ stats.tersedia }}</div>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon icon-red"><i class="fa-solid fa-bed"></i></div>
-                <div>
-                    <div class="stat-label">Kamar Terisi</div>
-                    <div class="stat-value">{{ stats.terisi }}</div>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon icon-amber"><i class="fa-solid fa-receipt"></i></div>
-                <div>
-                    <div class="stat-label">Total Reservasi</div>
-                    <div class="stat-value">{{ stats.total_reservasi }}</div>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon icon-blue"><i class="fa-solid fa-wallet"></i></div>
-                <div>
-                    <div class="stat-label">Total Pendapatan</div>
-                    <div class="stat-value">Rp{{ "{:,}".format(stats.total_pendapatan) }}</div>
-                </div>
+                    <div class="form-group">
+                        <label for="nama_tamu">Nama Tamu</label>
+                        <input type="text" id="nama_tamu" name="nama_tamu" placeholder="Masukkan nama lengkap tamu" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="malam">Jumlah Malam</label>
+                            <input type="number" id="malam" name="malam" value="1" min="1" required oninput="hitungEstimasi()">
+                        </div>
+                        <div class="form-group">
+                            <label for="diskon">Diskon (%)</label>
+                            <input type="number" id="diskon" name="diskon" value="0" min="0" max="100" required oninput="hitungEstimasi()">
+                        </div>
+                    </div>
+
+                    <div class="discount-chips">
+                        <button type="button" class="chip" onclick="setDiskon(0)">0%</button>
+                        <button type="button" class="chip" onclick="setDiskon(10)">Diskon 10%</button>
+                        <button type="button" class="chip" onclick="setDiskon(20)">Diskon 20%</button>
+                        <button type="button" class="chip" onclick="setDiskon(30)">Diskon 30%</button>
+                    </div>
+
+                    <div class="price-preview">
+                        <div class="price-row">
+                            <span>Subtotal</span>
+                            <span id="prev-subtotal">Rp0</span>
+                        </div>
+                        <div class="price-row">
+                            <span>Potongan Diskon</span>
+                            <span id="prev-diskon" class="discount-text">- Rp0</span>
+                        </div>
+                        <div class="price-row total">
+                            <span>Estimasi Total</span>
+                            <span id="prev-total">Rp0</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        <i class="fa-solid fa-concierge-bell"></i> Proses Check-In
+                    </button>
+                </form>
             </div>
         </section>
 
-        <section class="main-grid">
-            <div class="card">
-                <div class="card-header">
-                    <h2><i class="fa-solid fa-key"></i> Daftar Kamar</h2>
-                </div>
-                <div class="rooms-grid">
-                    {% for kamar in kamar_list %}
-                    <div class="room-card {{ 'deluxe' if kamar.tipe == 'Deluxe' else '' }}">
-                        <div class="room-top">
-                            <div>
-                                <div class="room-num">Kamar {{ kamar.nomor }}</div>
-                                <div class="room-type">
-                                    {% if kamar.tipe == 'Deluxe' %}
-                                    <i class="fa-solid fa-crown"></i> Deluxe Suite
-                                    {% else %}
-                                    <i class="fa-solid fa-star"></i> Standar Room
-                                    {% endif %}
-                                </div>
-                            </div>
-                            <span class="badge {{ 'badge-tersedia' if kamar.status == 'TERSEDIA' else 'badge-terisi' }}">
-                                {{ kamar.status }}
-                            </span>
-                        </div>
-
-                        <div class="room-price">
-                            Rp{{ "{:,}".format(kamar.tarif) }} <span>/ malam</span>
-                        </div>
-
-                        <div>
-                            {% if kamar.status == "TERISI" %}
-                            <form action="/checkout/{{ kamar.nomor }}" method="POST" style="margin:0;">
-                                <button type="submit" class="btn-sm btn-checkout">
-                                    <i class="fa-solid fa-right-from-bracket"></i> Check-Out
-                                </button>
-                            </form>
-                            {% else %}
-                            <button type="button" class="btn-sm btn-select" onclick="pilihKamar('{{ kamar.nomor }}')">
-                                <i class="fa-solid fa-check"></i> Pilih untuk Check-In
-                            </button>
-                            {% endif %}
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
+        <section class="card">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Reservasi</h2>
             </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Kamar</th>
+                            <th>Nama Tamu</th>
+                            <th>Durasi</th>
+                            <th>Diskon</th>
+                            <th>Total Bayar</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for res in reservasi_list %}
+                        <tr>
+                            <td><strong>#{{ res.id }}</strong></td>
+                            <td>Kamar {{ res.nomor_kamar }}</td>
+                            <td>{{ res.nama_tamu }}</td>
+                            <td>{{ res.malam }} malam</td>
+                            <td>
+                                {% if res.diskon_persen > 0 %}
+                                <span class="discount-text">{{ res.diskon_persen }}% (-Rp{{ "{:,}".format(res.potongan) }})</span>
+                                {% else %}
+                                <span style="color:#94a3b8;">0%</span>
+                                {% endif %}
+                            </td>
+                            <td><strong>Rp{{ "{:,}".format(res.total) }}</strong></td>
+                            <td>
+                                <span class="badge {{ 'badge-aktif' if res.status == 'AKTIF' else 'badge-selesai' }}">
+                                    {{ res.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <form action="/hapus/{{ res.id }}" method="POST" style="margin:0;">
+                                    <button type="submit" class="btn-sm btn-delete">
+                                        <i class="fa-solid fa-trash"></i> Hapus
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="empty-state">
+                                <i class="fa-regular fa-folder-open"></i>
+                                Belum ada data reservasi. Silakan lakukan Check-In tamu terlebih dahulu.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
 
-            <div class="card">
-                <div class="card-header">
-                    <h2><i class="fa-solid fa-user-check"></i> Check-In Tamu</h2>
-                </div>
-                <form action="/checkin" method="POST">
-                    <div class="form-group">
-                        <label for="nomor_kamar">Pilih Kamar</label>
-                        <select name="nomor_kamar" id="nomor_kamar" required onchange="hitungEstimasi()">
-                            {% for kamar in kamar_tersedia %}
-                            <option value="{{ kamar.nomor }}" data-tarif="{{ kamar.tarif }}">
-                                Kamar {{ kamar.nomor }} — {{ kamar.tipe }} (Rp{{ "{:,}".format(kamar.tarif) }})
-                            </
+    <script>
+        function formatRp(num) {
+            return "Rp" + Math.round(num).toLocaleString("en-US");
+        }
+        function setDiskon(val) {
+            document.getElementById("diskon").value = val;
+            hitungEstimasi();
+        }
+        function pilihKamar(nomor) {
+            const select = document.getElementById("nomor_kamar");
+            select.value = nomor;
+            hitungEstimasi();
+            document.getElementById("nama_tamu").focus();
+        }
+        function hitungEstimasi() {
+            const select = document.getElementById("nomor_kamar");
+            const opt = select.options[select.selectedIndex];
+            const tarif = opt ? parseInt(opt.getAttribute("data-tarif") || "0", 10) : 0;
+            const malam = Math.max(1, parseInt(document.getElementById("malam").value || "1", 10));
+            const diskon = Math.min(100, Math.max(0, parseInt(document.getElementById("diskon").value || "0", 10)));
+            const subtotal = tarif * malam;
+            const potongan = Math.floor(subtotal * (diskon / 100));
+            const total = subtotal - potongan;
+
+            document.getElementById("prev-subtotal").textContent = formatRp(subtotal);
+            document.getElementById("prev-diskon").textContent = "- " + formatRp(potongan);
+            document.getElementById("prev-total").textContent = formatRp(total);
+        }
+        hitungEstimasi();
+    </script>
+</body>
+</html>
